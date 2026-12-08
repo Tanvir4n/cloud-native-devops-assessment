@@ -306,6 +306,34 @@ kubectl -n devops-app rollout undo deployment/devops-app
 kubectl -n devops-app rollout status deployment/devops-app
 ```
 
+Verified output on local `kind` (`v1.32.2`) cluster:
+```text
+$ kubectl -n devops-app get pods,svc,hpa
+NAME                              READY   STATUS    RESTARTS   AGE
+pod/devops-app-85b8dcb9c9-7p78n   1/1     Running   0          8s
+pod/devops-app-85b8dcb9c9-sp6ps   1/1     Running   0          8s
+
+NAME                 TYPE        CLUSTER-IP      EXTERNAL-IP   PORT(S)   AGE
+service/devops-app   ClusterIP   10.96.103.221   <none>        80/TCP    8s
+
+NAME                                                 REFERENCE               TARGETS              MINPODS   MAXPODS   REPLICAS   AGE
+horizontalpodautoscaler.autoscaling/devops-app-hpa   Deployment/devops-app   cpu: <unknown>/70%   2         6         0          8s
+
+$ kubectl -n devops-app set image deployment/devops-app devops-app=devops-assessment-app:1.1.0
+deployment.apps/devops-app image updated
+$ kubectl -n devops-app rollout status deployment/devops-app
+Waiting for deployment "devops-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-app" rollout to finish: 1 old replicas are pending termination...
+deployment "devops-app" successfully rolled out
+
+$ kubectl -n devops-app rollout undo deployment/devops-app
+deployment.apps/devops-app rolled back
+$ kubectl -n devops-app rollout status deployment/devops-app
+Waiting for deployment "devops-app" rollout to finish: 1 out of 2 new replicas have been updated...
+Waiting for deployment "devops-app" rollout to finish: 1 old replicas are pending termination...
+deployment "devops-app" successfully rolled out
+```
+
 ### Adapting for Production on Amazon EKS
 - **Ingress Controller**: Replace local NGINX Ingress annotations with **AWS Load Balancer Controller** (`ingressClassName: alb`) provisioning an internet-facing ALB with ACM TLS certificates.
 - **Secrets Management**: Use **External Secrets Operator (ESO)** or the **Secrets Store CSI Driver** to sync secrets from AWS Secrets Manager / SSM Parameter Store at runtime.
