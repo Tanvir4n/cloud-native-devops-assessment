@@ -18,8 +18,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "sum by (name) (rate(container_cpu_usage_seconds_total{name!=\"\"}[1m]))",
-          "legendFormat": "{{name}}"
+          "expr": "sum by (name, id) (rate(container_cpu_usage_seconds_total{id=~\"/docker.*\"}[1m]))",
+          "legendFormat": "{{name}} {{id}}"
         }
       ]
     },
@@ -33,8 +33,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "container_memory_working_set_bytes{name!=\"\"}",
-          "legendFormat": "{{name}}"
+          "expr": "container_memory_working_set_bytes{id=~\"/docker.*\"}",
+          "legendFormat": "{{name}} {{id}}"
         }
       ]
     },
@@ -48,8 +48,8 @@
       "targets": [
         {
           "refId": "A",
-          "expr": "container_memory_working_set_bytes{name!=\"\"} / (container_spec_memory_limit_bytes{name!=\"\"} > 0)",
-          "legendFormat": "{{name}}"
+          "expr": "container_memory_working_set_bytes{id=~\"/docker.*\"} / (container_spec_memory_limit_bytes{id=~\"/docker.*\"} > 0)",
+          "legendFormat": "{{name}} {{id}}"
         }
       ]
     }
