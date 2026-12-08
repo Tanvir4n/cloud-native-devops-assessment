@@ -212,7 +212,8 @@ flowchart LR
      - `Container Metrics (cAdvisor)`
 
 ### Final Image Size
-- The multi-stage `Dockerfile` uses `node:22.14.0-alpine3.21` (installing only production dependencies in the `builder` stage and running as non-root UID `10001`), yielding an expected image size of ~135–145 MB (`docker images devops-assessment-app` to verify locally).
+- The multi-stage `Dockerfile` uses `node:22.14.0-alpine3.21` (installing only production dependencies in the `builder` stage and running as non-root UID `10001`).
+- Verified locally via `docker images devops-assessment-app`: **`57.2 MB` content size** (`236 MB` total disk usage).
 
 ---
 
