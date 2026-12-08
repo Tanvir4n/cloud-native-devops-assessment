@@ -46,10 +46,10 @@ groups:
             container_memory_working_set_bytes{name!=""}
             /
             (container_spec_memory_limit_bytes{name!=""} > 0)
-          ) > 0.85
+          ) * 100 > 85
         for: 3m
         labels:
           severity: warning
         annotations:
           summary: "Container memory usage near configured limit"
-          description: "Container {{ $labels.name }} is using {{ printf \"%.1f\" ($value * 100) }}% of its memory limit."
+          description: "Container {{ $labels.name }} is using {{ printf \"%.1f\" $value }}% of its memory limit."
