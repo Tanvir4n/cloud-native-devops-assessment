@@ -56,30 +56,30 @@ End-to-end implementation of a containerized Node.js web service with CI/CD secu
 
 ```mermaid
 flowchart LR
-  subgraph CI_CD["CI/CD & Registry"]
-    Commit["Git Commit / PR"] --> CI["GitHub Actions CI<br/>(ESLint, Tests, Hadolint, ShellCheck, Trivy)"]
-    CI -->|"Merge to main"| CD["GitHub Actions CD<br/>(Multi-arch Buildx + OIDC)"]
-    CD --> ECR["Amazon ECR<br/>(sha-xxx & v1.0.0-xxx)"]
+  subgraph CICD["CI/CD and Registry"]
+    Commit["Git Commit or PR"] --> CI["GitHub Actions CI - Lint, Test, Scan"]
+    CI -->|"Merge to main"| CD["GitHub Actions CD - Multi-Arch and OIDC"]
+    CD --> ECR["Amazon ECR - sha and semver tags"]
   end
 
-  subgraph AWS["AWS Deployment Target (Terraform)"]
-    ECR -->|"Pull via IAM Instance Profile"| EC2["EC2 Instance (AL2023 + Docker)"]
-    CD -->|"aws ssm send-command + /health smoke test"| EC2
+  subgraph AWS["AWS Deployment Target"]
+    ECR -->|"Pull via IAM Profile"| EC2["EC2 Instance - AL2023 and Docker"]
+    CD -->|"SSM send-command and health check"| EC2
     EC2 -->|"awslogs driver"| CW["CloudWatch Logs"]
   end
 
-  subgraph K8s["Local Kubernetes (kind / minikube / k3d)"]
-    Ingress["Ingress / port-forward"] --> Svc["Service (ClusterIP :80)"]
-    Svc --> Pods["Deployment (2..6 Pods via HPA)<br/>Non-root, Read-Only RootFS"]
+  subgraph K8s["Local Kubernetes Cluster"]
+    Ingress["Ingress or port-forward"] --> Svc["Service ClusterIP :80"]
+    Svc --> Pods["Deployment 2 to 6 Pods - Non-root, RO RootFS"]
   end
 
-  subgraph Obs["Local Observability Stack (Docker Compose)"]
-    App["App :8080 (/metrics, JSON stdout)"] -->|"scrape /metrics"| Prom["Prometheus (15d)"]
+  subgraph Obs["Local Observability Stack"]
+    App["App :8080 - metrics and JSON logs"] -->|"scrape /metrics"| Prom["Prometheus - 15d"]
     NE["Node Exporter"] -->|"host metrics"| Prom
     CA["cAdvisor"] -->|"container metrics"| Prom
     App -->|"Docker socket"| Alloy["Grafana Alloy"]
-    Alloy -->|"push parsed JSON logs"| Loki["Loki (7d)"]
-    Prom --> Graf["Grafana (:3000)"]
+    Alloy -->|"parsed JSON logs"| Loki["Loki - 7d"]
+    Prom --> Graf["Grafana :3000"]
     Loki --> Graf
   end
 ```
@@ -88,20 +88,20 @@ flowchart LR
 
 ```mermaid
 flowchart TD
-  PR["Pull Request to main"] --> Lint["ESLint + Node Unit Tests & Coverage"]
-  PR --> InfraLint["Hadolint (Dockerfile) + ShellCheck (scripts/)"]
-  Lint --> BuildScan["Docker Buildx + Trivy Vulnerability Scan"]
+  PR["Pull Request to main"] --> Lint["ESLint + Unit Tests + Coverage"]
+  PR --> InfraLint["Hadolint + ShellCheck"]
+  Lint --> BuildScan["Docker Buildx + Trivy Scan"]
   InfraLint --> BuildScan
-  BuildScan -->|"CRITICAL CVE found"| FailPR["Block Merge (Exit 1)"]
+  BuildScan -->|"CRITICAL CVE found"| FailPR["Block Merge"]
   BuildScan -->|"0 CRITICAL CVEs"| PassPR["PR Checks Pass"]
 
-  PassPR -->|"Merge to main"| OIDC["GitHub OIDC -> Assume AWS IAM Role"]
-  OIDC --> MultiArch["Build Multi-Arch (amd64 + arm64) with GHA Cache"]
-  MultiArch --> PushECR["Push Immutable Tags (sha-xxx & v1.0.0-xxx) to ECR"]
-  PushECR --> SSM["aws ssm send-command -> EC2"]
-  SSM --> Smoke{"Smoke Test<br/>GET /health == 200?"}
-  Smoke -->|"Yes (within 60s)"| Live["Deployment Healthy"]
-  Smoke -->|"No (Timeout / Error)"| Rollback["Auto-Rollback to Previous Image Tag + Fail Pipeline"]
+  PassPR -->|"Merge to main"| OIDC["GitHub OIDC Assume AWS Role"]
+  OIDC --> MultiArch["Build Multi-Arch amd64 and arm64"]
+  MultiArch --> PushECR["Push Immutable Tags to ECR"]
+  PushECR --> SSM["AWS SSM Deploy to EC2"]
+  SSM --> Smoke{"GET /health == 200?"}
+  Smoke -->|"Yes"| Live["Deployment Healthy"]
+  Smoke -->|"No"| Rollback["Auto-Rollback to Previous Tag"]
 ```
 
 ### Figure 3: AWS Infrastructure & Least-Privilege IAM Boundary
@@ -109,34 +109,38 @@ flowchart TD
 ```mermaid
 flowchart TB
   subgraph TFState["Terraform Remote State"]
-    S3["S3 Bucket (Encrypted)"]
-    DDB["DynamoDB Table (State Lock)"]
+    S3["S3 Bucket - Encrypted"]
+    DDB["DynamoDB Table - State Lock"]
   end
 
   subgraph VPC["Default AWS VPC"]
-    SG["Security Group<br/>Ingress: 8080/tcp only (No SSH :22)<br/>Egress: 443/80 for ECR/SSM/CW"]
-    EC2["EC2 Instance (AL2023 + IMDSv2 Required)<br/>Encrypted 20GB gp3 EBS"]
-    IAM["IAM Instance Profile (Least Privilege)<br/>• ECR Pull (specific repo)<br/>• CloudWatch Logs Write<br/>• AmazonSSMManagedInstanceCore"]
+    SG["Security Group - Port 8080 Only, No SSH"]
+    EC2["EC2 Instance - AL2023 + IMDSv2 + Encrypted EBS"]
+    IAM["IAM Instance Profile - ECR Pull, CW Logs, SSM"]
     SG --- EC2
     IAM --- EC2
   end
 
-  ECR["Amazon ECR (Immutable Tags + Scan on Push)"] -->|"docker pull"| EC2
-  EC2 -->|"awslogs driver"| CW["CloudWatch Log Group (/devops-app/env)"]
+  ECR["Amazon ECR - Immutable Tags"] -->|"docker pull"| EC2
+  EC2 -->|"awslogs driver"| CW["CloudWatch Log Group"]
 ```
 
 ### Figure 4: Kubernetes Zero-Downtime Rollout & HPA Topology
 
 ```mermaid
 flowchart LR
-  Client["Client Traffic"] --> Ingress["NGINX Ingress (devops-app.local)"]
-  Ingress --> Svc["Service (ClusterIP :80 -> :8080)"]
-  Svc --> Pod1["Pod 1 (Non-root 10001, RO RootFS)<br/>Liveness & Readiness: /health"]
-  Svc --> Pod2["Pod 2 (Non-root 10001, RO RootFS)<br/>Liveness & Readiness: /health"]
-  Svc -.->|"maxSurge: 1, maxUnavailable: 0"| PodN["Pod N (Rolling Update / HPA)"]
-  CM["ConfigMap (PORT, LOG_LEVEL, ENV)"] --> Pod1 & Pod2
-  Sec["Secret (Runtime Only, Not in Git)"] --> Pod1 & Pod2
-  HPA["HPA (min: 2, max: 6 @ 70% CPU)"] -->|"Scales Replicas"| Pod1 & Pod2 & PodN
+  Client["Client Traffic"] --> Ingress["NGINX Ingress"]
+  Ingress --> Svc["Service ClusterIP :80"]
+  Svc --> Pod1["Pod 1 - Non-root 10001, RO RootFS"]
+  Svc --> Pod2["Pod 2 - Non-root 10001, RO RootFS"]
+  Svc -.->|"maxSurge 1, maxUnavailable 0"| PodN["Pod N - Rolling Update or HPA"]
+  CM["ConfigMap"] --> Pod1
+  CM --> Pod2
+  Sec["Secret - Runtime Only"] --> Pod1
+  Sec --> Pod2
+  HPA["HPA 2 to 6 Replicas at 70% CPU"] -->|"Scales"| Pod1
+  HPA -->|"Scales"| Pod2
+  HPA -->|"Scales"| PodN
 ```
 
 ### Figure 5: Observability Data Flow & Incident Investigation
@@ -144,35 +148,35 @@ flowchart LR
 ```mermaid
 sequenceDiagram
   autonumber
-  participant App as Node.js App (:8080)
-  participant Prom as Prometheus (15d)
+  participant App as Node.js App
+  participant Prom as Prometheus
   participant Alloy as Grafana Alloy
-  participant Loki as Loki (7d)
-  participant Graf as Grafana (:3000)
+  participant Loki as Loki
+  participant Graf as Grafana
 
   loop Every 15s
-    Prom->>App: Scrape /metrics (count, errors, latency histogram)
+    Prom->>App: Scrape /metrics
   end
-  App->>Alloy: Emit structured JSON logs to stdout
-  Alloy->>Alloy: Extract low-cardinality labels (level, method) + metadata (path, status)
+  App->>Alloy: Emit JSON logs to stdout
+  Alloy->>Alloy: Extract level and method labels
   Alloy->>Loki: Push parsed log streams
-  Graf->>Prom: Query error rate & p50/p95/p99 latency
-  Graf->>Loki: Query {service="app", level=~"warn|error"} | json
-  Note over Graf: Error spike & matching JSON logs appear side-by-side
+  Graf->>Prom: Query error rate and p50/p95/p99 latency
+  Graf->>Loki: Query app warn and error logs
+  Note over Graf: Error spike and JSON logs appear side-by-side
 ```
 
 ### Figure 6: `system_health.sh` Execution & Threshold Decision Flow
 
 ```mermaid
 flowchart LR
-  Start["Run system_health.sh<br/>(--cpu 90 --mem 85 --disk 80)"] --> Collect["Collect CPU, Memory, Disk,<br/>Load Avg & Top 5 Memory Procs"]
-  Collect --> Rotate{"Log > 1 MiB?"}
-  Rotate -->|"Yes"| DoRotate["Rotate .1 -> .2 -> .3"]
-  Rotate -->|"No"| Eval
-  DoRotate --> Eval{"Check Thresholds"}
-  Eval -->|"All < Warn"| Exit0["Log Entry + Exit 0 (Healthy)"]
-  Eval -->|">= Warn & < Crit"| Exit1["Print [WARNING] + Exit 1"]
-  Eval -->|">= Crit"| Exit2["Print [CRITICAL] + Exit 2"]
+  Start["Run system_health.sh"] --> Collect["Collect CPU, Memory, Disk, Load, Top 5 Procs"]
+  Collect --> Rotate{"Log over 1 MiB?"}
+  Rotate -->|"Yes"| DoRotate["Rotate .1, .2, .3"]
+  Rotate -->|"No"| Eval{"Check Thresholds"}
+  DoRotate --> Eval
+  Eval -->|"Healthy"| Exit0["Log + Exit 0"]
+  Eval -->|"Warning"| Exit1["Print WARNING + Exit 1"]
+  Eval -->|"Critical"| Exit2["Print CRITICAL + Exit 2"]
 ```
 
 ---
