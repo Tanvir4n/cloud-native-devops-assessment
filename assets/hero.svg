@@ -1,158 +1,117 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 340" width="100%" height="340" role="img" aria-label="Cloud-Native DevOps Assessment Animated Hero">
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 310" width="100%" height="310" role="img" aria-label="Cloud-Native DevOps Assessment">
   <defs>
-    <linearGradient id="bgGrad" x1="0%" y1="0%" x2="100%" y2="100%">
-      <stop offset="0%" stop-color="#0b1020"/>
-      <stop offset="50%" stop-color="#111936"/>
-      <stop offset="100%" stop-color="#090d1a"/>
-    </linearGradient>
-
-    <linearGradient id="titleGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#60a5fa"/>
-      <stop offset="50%" stop-color="#38bdf8"/>
-      <stop offset="100%" stop-color="#34d399"/>
-    </linearGradient>
-
-    <linearGradient id="pipeGrad" x1="0%" y1="0%" x2="100%" y2="0%">
-      <stop offset="0%" stop-color="#3b82f6" stop-opacity="0.2"/>
-      <stop offset="50%" stop-color="#38bdf8" stop-opacity="0.9"/>
-      <stop offset="100%" stop-color="#10b981" stop-opacity="0.2"/>
-    </linearGradient>
-
-    <filter id="glow" x="-30%" y="-30%" width="160%" height="160%">
-      <feGaussianBlur stdDeviation="4" result="blur"/>
-      <feMerge>
-        <feMergeNode in="blur"/>
-        <feMergeNode in="SourceGraphic"/>
-      </feMerge>
-    </filter>
-
-    <pattern id="grid" width="40" height="40" patternUnits="userSpaceOnUse">
-      <path d="M 40 0 L 0 0 0 40" fill="none" stroke="#1e293b" stroke-width="0.8" stroke-opacity="0.45"/>
+    <pattern id="dots" width="24" height="24" patternUnits="userSpaceOnUse">
+      <circle cx="1" cy="1" r="0.8" fill="#27272a" opacity="0.65"/>
     </pattern>
 
-    <style>
-      .title { font: 700 38px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
-      .subtitle { font: 400 16px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #94a3b8; }
-      .badge-text { font: 600 12px "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; fill: #e2e8f0; }
-      .node-title { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f8fafc; }
-      .node-sub { font: 400 11px "SFMono-Regular", Consolas, monospace; fill: #94a3b8; }
-      .status-text { font: 600 11px "SFMono-Regular", Consolas, monospace; fill: #34d399; letter-spacing: 1.5px; }
+    <linearGradient id="trackGlow" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="#27272a"/>
+      <stop offset="50%" stop-color="#52525b"/>
+      <stop offset="100%" stop-color="#27272a"/>
+    </linearGradient>
 
-      @keyframes pulseRing {
-        0% { transform: scale(1); opacity: 0.9; }
-        70% { transform: scale(2.2); opacity: 0; }
-        100% { transform: scale(2.2); opacity: 0; }
+    <style>
+      .eyebrow { font: 500 11px "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; fill: #a1a1aa; letter-spacing: 1.4px; }
+      .title { font: 700 36px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #fafafa; letter-spacing: -0.6px; }
+      .subtitle { font: 400 15px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; fill: #a1a1aa; }
+      .step-num { font: 600 11px "SFMono-Regular", Consolas, monospace; fill: #71717a; }
+      .step-title { font: 600 13px -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; fill: #f4f4f5; }
+      .step-meta { font: 400 11px "SFMono-Regular", Consolas, monospace; fill: #71717a; }
+      .cmd { font: 400 12px "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; fill: #d4d4d8; }
+      .cmd-dim { font: 400 12px "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace; fill: #71717a; }
+
+      @keyframes blink {
+        0%, 49% { opacity: 1; }
+        50%, 100% { opacity: 0; }
       }
-      @keyframes floatSlow {
-        0%, 100% { transform: translateY(0px); }
-        50% { transform: translateY(-4px); }
+      @keyframes pulseDot {
+        0%, 100% { opacity: 1; }
+        50% { opacity: 0.35; }
       }
-      @keyframes dashFlow {
-        to { stroke-dashoffset: -36; }
+      @keyframes trace {
+        to { stroke-dashoffset: -24; }
       }
-      .pulse-ring {
-        transform-origin: 72px 54px;
-        animation: pulseRing 2.2s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
+      .cursor { animation: blink 1.1s steps(1, end) infinite; }
+      .live-dot { animation: pulseDot 2.4s ease-in-out infinite; }
+      .trace-line {
+        stroke-dasharray: 4 8;
+        animation: trace 1.6s linear infinite;
       }
-      .flow-line {
-        stroke-dasharray: 10 8;
-        animation: dashFlow 1.4s linear infinite;
-      }
-      .node-box {
-        animation: floatSlow 5s ease-in-out infinite;
-      }
-      .node-box-2 { animation-delay: 0.6s; }
-      .node-box-3 { animation-delay: 1.2s; }
-      .node-box-4 { animation-delay: 1.8s; }
-      .node-box-5 { animation-delay: 2.4s; }
     </style>
   </defs>
 
-  <!-- Background & Grid -->
-  <rect width="1200" height="340" rx="16" fill="url(#bgGrad)"/>
-  <rect width="1200" height="340" rx="16" fill="url(#grid)"/>
-  <rect x="1" y="1" width="1198" height="338" rx="15" fill="none" stroke="#334155" stroke-width="1.2"/>
+  <!-- True Black Canvas -->
+  <rect width="1200" height="310" rx="12" fill="#09090b"/>
+  <rect width="1200" height="310" rx="12" fill="url(#dots)"/>
+  <rect x="0.75" y="0.75" width="1198.5" height="308.5" rx="11.5" fill="none" stroke="#27272a" stroke-width="1.2"/>
 
-  <!-- Ambient Glow Orbs -->
-  <circle cx="180" cy="80" r="140" fill="#2563eb" opacity="0.12" filter="url(#glow)"/>
-  <circle cx="1020" cy="260" r="150" fill="#10b981" opacity="0.10" filter="url(#glow)"/>
+  <!-- Top Bar: Minimalist Status & Terminal Pill -->
+  <circle cx="54" cy="46" r="3.5" fill="#22c55e" class="live-dot"/>
+  <text x="66" y="50" class="eyebrow">DEVOPS ENGINEERING • END-TO-END ARCHITECTURE</text>
 
-  <!-- Live Status Pill -->
-  <rect x="54" y="38" width="295" height="32" rx="16" fill="#0f172a" stroke="#1e293b" stroke-width="1"/>
-  <circle cx="72" cy="54" r="5" fill="#10b981" opacity="0.6" class="pulse-ring"/>
-  <circle cx="72" cy="54" r="4.5" fill="#34d399"/>
-  <text x="88" y="58" class="status-text">END-TO-END DEVOPS PIPELINE</text>
+  <rect x="850" y="31" width="302" height="30" rx="6" fill="#111114" stroke="#27272a" stroke-width="1"/>
+  <text x="864" y="50" class="cmd-dim">$</text>
+  <text x="878" y="50" class="cmd">docker compose up -d --build</text>
+  <rect x="1096" y="39" width="7" height="14" fill="#fafafa" class="cursor"/>
 
-  <!-- Title & Subtitle -->
-  <text x="54" y="114" class="title" fill="url(#titleGrad)">Cloud-Native DevOps Assessment</text>
-  <text x="54" y="144" class="subtitle">Containerized Node.js Service • CI/CD Security Gates • Terraform AWS • Kubernetes • Full Observability Stack</text>
+  <!-- Main Heading -->
+  <text x="48" y="104" class="title">Cloud-Native DevOps Assessment</text>
+  <text x="48" y="132" class="subtitle">Containerized Node.js Service  •  CI/CD Security Gates  •  Terraform AWS  •  Kubernetes  •  Prometheus &amp; Loki</text>
 
-  <!-- Animated Pipeline Diagram -->
-  <!-- Connecting Lines -->
-  <line x1="174" y1="215" x2="1026" y2="215" stroke="#1e293b" stroke-width="3" stroke-linecap="round"/>
-  <line x1="174" y1="215" x2="1026" y2="215" stroke="url(#pipeGrad)" stroke-width="2.5" class="flow-line"/>
+  <!-- Subtle Horizontal Divider -->
+  <line x1="48" y1="156" x2="1152" y2="156" stroke="#18181b" stroke-width="1"/>
 
-  <!-- Animated Data Packets -->
-  <circle r="4" fill="#38bdf8" filter="url(#glow)">
-    <animateMotion dur="3.6s" repeatCount="indefinite" path="M 174 215 L 1026 215"/>
-  </circle>
-  <circle r="4" fill="#34d399" filter="url(#glow)">
-    <animateMotion dur="3.6s" begin="1.8s" repeatCount="indefinite" path="M 174 215 L 1026 215"/>
+  <!-- Pipeline Connector Track -->
+  <line x1="150" y1="216" x2="1050" y2="216" stroke="url(#trackGlow)" stroke-width="1.5"/>
+  <line x1="150" y1="216" x2="1050" y2="216" stroke="#71717a" stroke-width="1.5" class="trace-line"/>
+
+  <!-- Single Subtle Travelling Signal -->
+  <circle r="3" fill="#fafafa">
+    <animateMotion dur="4.2s" repeatCount="indefinite" path="M 150 216 L 1050 216"/>
   </circle>
 
-  <!-- Node 1: App & Docker -->
-  <g class="node-box">
-    <rect x="54" y="180" width="176" height="70" rx="10" fill="#0f172a" stroke="#3b82f6" stroke-width="1.4"/>
-    <text x="72" y="209" class="node-title">1. App &amp; Docker</text>
-    <text x="72" y="230" class="node-sub">Node 22 • Non-Root</text>
+  <!-- 5 Uniform Monochrome Cards -->
+  <!-- Card 1 -->
+  <g transform="translate(48, 178)">
+    <rect width="204" height="76" rx="8" fill="#0f0f12" stroke="#27272a" stroke-width="1"/>
+    <text x="16" y="24" class="step-num">01 / CONTAINER</text>
+    <text x="16" y="45" class="step-title">App &amp; Docker</text>
+    <text x="16" y="63" class="step-meta">Node 22 • Non-root</text>
   </g>
 
-  <!-- Node 2: CI/CD Gates -->
-  <g class="node-box node-box-2">
-    <rect x="278" y="180" width="176" height="70" rx="10" fill="#0f172a" stroke="#38bdf8" stroke-width="1.4"/>
-    <text x="296" y="209" class="node-title">2. GitHub Actions</text>
-    <text x="296" y="230" class="node-sub">Trivy • OIDC • Multi-Arch</text>
+  <!-- Card 2 -->
+  <g transform="translate(273, 178)">
+    <rect width="204" height="76" rx="8" fill="#0f0f12" stroke="#27272a" stroke-width="1"/>
+    <text x="16" y="24" class="step-num">02 / PIPELINE</text>
+    <text x="16" y="45" class="step-title">GitHub Actions</text>
+    <text x="16" y="63" class="step-meta">Trivy • OIDC • Multi-Arch</text>
   </g>
 
-  <!-- Node 3: Terraform AWS -->
-  <g class="node-box node-box-3">
-    <rect x="502" y="180" width="176" height="70" rx="10" fill="#0f172a" stroke="#818cf8" stroke-width="1.4"/>
-    <text x="520" y="209" class="node-title">3. Terraform AWS</text>
-    <text x="520" y="230" class="node-sub">EC2 • ECR • SSM • S3</text>
+  <!-- Card 3 -->
+  <g transform="translate(498, 178)">
+    <rect width="204" height="76" rx="8" fill="#0f0f12" stroke="#27272a" stroke-width="1"/>
+    <text x="16" y="24" class="step-num">03 / INFRA</text>
+    <text x="16" y="45" class="step-title">Terraform AWS</text>
+    <text x="16" y="63" class="step-meta">EC2 • ECR • SSM • S3</text>
   </g>
 
-  <!-- Node 4: Kubernetes -->
-  <g class="node-box node-box-4">
-    <rect x="726" y="180" width="176" height="70" rx="10" fill="#0f172a" stroke="#2dd4bf" stroke-width="1.4"/>
-    <text x="744" y="209" class="node-title">4. Kubernetes</text>
-    <text x="744" y="230" class="node-sub">HPA • Zero-Downtime</text>
+  <!-- Card 4 -->
+  <g transform="translate(723, 178)">
+    <rect width="204" height="76" rx="8" fill="#0f0f12" stroke="#27272a" stroke-width="1"/>
+    <text x="16" y="24" class="step-num">04 / ORCHESTRATION</text>
+    <text x="16" y="45" class="step-title">Kubernetes</text>
+    <text x="16" y="63" class="step-meta">HPA • Zero-Downtime</text>
   </g>
 
-  <!-- Node 5: Observability -->
-  <g class="node-box node-box-5">
-    <rect x="950" y="180" width="196" height="70" rx="10" fill="#0f172a" stroke="#10b981" stroke-width="1.4"/>
-    <text x="968" y="209" class="node-title">5. Observability</text>
-    <text x="968" y="230" class="node-sub">Prom • Grafana • Loki</text>
+  <!-- Card 5 -->
+  <g transform="translate(948, 178)">
+    <rect width="204" height="76" rx="8" fill="#0f0f12" stroke="#27272a" stroke-width="1"/>
+    <text x="16" y="24" class="step-num">05 / TELEMETRY</text>
+    <text x="16" y="45" class="step-title">Observability</text>
+    <text x="16" y="63" class="step-meta">Prom • Grafana • Loki</text>
   </g>
 
-  <!-- Bottom Tech Pills -->
-  <g transform="translate(54, 282)">
-    <rect x="0" y="0" width="106" height="26" rx="6" fill="#1e293b"/>
-    <text x="14" y="17" class="badge-text">Express + Prom</text>
-
-    <rect x="118" y="0" width="114" height="26" rx="6" fill="#1e293b"/>
-    <text x="132" y="17" class="badge-text">Trivy + Hadolint</text>
-
-    <rect x="244" y="0" width="124" height="26" rx="6" fill="#1e293b"/>
-    <text x="258" y="17" class="badge-text">Terraform &gt;=1.6</text>
-
-    <rect x="380" y="0" width="110" height="26" rx="6" fill="#1e293b"/>
-    <text x="394" y="17" class="badge-text">K8s + Kustomize</text>
-
-    <rect x="502" y="0" width="132" height="26" rx="6" fill="#1e293b"/>
-    <text x="516" y="17" class="badge-text">Alloy + cAdvisor</text>
-
-    <rect x="646" y="0" width="136" height="26" rx="6" fill="#1e293b"/>
-    <text x="660" y="17" class="badge-text">system_health.sh</text>
-  </g>
+  <!-- Footer Metadata Line -->
+  <text x="48" y="286" class="cmd-dim">Tanvir4n/cloud-native-devops-assessment</text>
+  <text x="1152" y="286" text-anchor="end" class="cmd-dim">Alpine • Kustomize • Alloy • cAdvisor • system_health.sh</text>
 </svg>
