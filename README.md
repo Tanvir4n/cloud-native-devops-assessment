@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="assets/hero.svg" alt="Cloud-Native DevOps Assessment Animated Hero" width="100%" />
+  <img src="assets/hero-banner.svg" alt="Cloud-Native DevOps Assessment Animated Hero" width="100%" />
 </p>
 
 <p align="center">
