@@ -1,3 +1,20 @@
+<p align="center">
+  <img src="assets/hero.svg" alt="Cloud-Native DevOps Assessment Animated Hero" width="100%" />
+</p>
+
+<p align="center">
+  <a href="https://github.com/Tanvir4n/cloud-native-devops-assessment/actions/workflows/ci.yml">
+    <img src="https://img.shields.io/github/actions/workflow/status/Tanvir4n/cloud-native-devops-assessment/ci.yml?branch=main&label=CI%20Pipeline&style=for-the-badge&logo=githubactions&logoColor=white" alt="CI Pipeline" />
+  </a>
+  <img src="https://img.shields.io/badge/Node.js-22_Alpine-339933?style=for-the-badge&logo=nodedotjs&logoColor=white" alt="Node.js 22" />
+  <img src="https://img.shields.io/badge/Docker-Multi--Arch-2496ED?style=for-the-badge&logo=docker&logoColor=white" alt="Docker" />
+  <img src="https://img.shields.io/badge/Terraform-AWS_IaC-7B42BC?style=for-the-badge&logo=terraform&logoColor=white" alt="Terraform" />
+  <img src="https://img.shields.io/badge/Kubernetes-HPA_%26_Kustomize-326CE5?style=for-the-badge&logo=kubernetes&logoColor=white" alt="Kubernetes" />
+  <img src="https://img.shields.io/badge/Observability-Prom_%2B_Grafana_%2B_Loki-F46800?style=for-the-badge&logo=grafana&logoColor=white" alt="Observability" />
+</p>
+
+---
+
 # DevOps Engineer Assessment Task
 
 End-to-end implementation of a containerized Node.js web service with CI/CD security gates, Terraform AWS infrastructure, Kubernetes deployment manifests, a full Prometheus/Grafana/Loki/Alloy/Node Exporter/cAdvisor observability stack, and a production-ready Linux health-check script.
@@ -33,7 +50,9 @@ End-to-end implementation of a containerized Node.js web service with CI/CD secu
 
 ---
 
-## Architecture Diagram
+## Architecture & Flowcharts
+
+### Figure 1: End-to-End System Architecture
 
 ```mermaid
 flowchart LR
@@ -63,6 +82,97 @@ flowchart LR
     Prom --> Graf["Grafana (:3000)"]
     Loki --> Graf
   end
+```
+
+### Figure 2: CI/CD Security Gates & Auto-Rollback Flowchart
+
+```mermaid
+flowchart TD
+  PR["Pull Request to main"] --> Lint["ESLint + Node Unit Tests & Coverage"]
+  PR --> InfraLint["Hadolint (Dockerfile) + ShellCheck (scripts/)"]
+  Lint --> BuildScan["Docker Buildx + Trivy Vulnerability Scan"]
+  InfraLint --> BuildScan
+  BuildScan -->|"CRITICAL CVE found"| FailPR["Block Merge (Exit 1)"]
+  BuildScan -->|"0 CRITICAL CVEs"| PassPR["PR Checks Pass"]
+
+  PassPR -->|"Merge to main"| OIDC["GitHub OIDC -> Assume AWS IAM Role"]
+  OIDC --> MultiArch["Build Multi-Arch (amd64 + arm64) with GHA Cache"]
+  MultiArch --> PushECR["Push Immutable Tags (sha-xxx & v1.0.0-xxx) to ECR"]
+  PushECR --> SSM["aws ssm send-command -> EC2"]
+  SSM --> Smoke{"Smoke Test<br/>GET /health == 200?"}
+  Smoke -->|"Yes (within 60s)"| Live["Deployment Healthy"]
+  Smoke -->|"No (Timeout / Error)"| Rollback["Auto-Rollback to Previous Image Tag + Fail Pipeline"]
+```
+
+### Figure 3: AWS Infrastructure & Least-Privilege IAM Boundary
+
+```mermaid
+flowchart TB
+  subgraph TFState["Terraform Remote State"]
+    S3["S3 Bucket (Encrypted)"]
+    DDB["DynamoDB Table (State Lock)"]
+  end
+
+  subgraph VPC["Default AWS VPC"]
+    SG["Security Group<br/>Ingress: 8080/tcp only (No SSH :22)<br/>Egress: 443/80 for ECR/SSM/CW"]
+    EC2["EC2 Instance (AL2023 + IMDSv2 Required)<br/>Encrypted 20GB gp3 EBS"]
+    IAM["IAM Instance Profile (Least Privilege)<br/>• ECR Pull (specific repo)<br/>• CloudWatch Logs Write<br/>• AmazonSSMManagedInstanceCore"]
+    SG --- EC2
+    IAM --- EC2
+  end
+
+  ECR["Amazon ECR (Immutable Tags + Scan on Push)"] -->|"docker pull"| EC2
+  EC2 -->|"awslogs driver"| CW["CloudWatch Log Group (/devops-app/env)"]
+```
+
+### Figure 4: Kubernetes Zero-Downtime Rollout & HPA Topology
+
+```mermaid
+flowchart LR
+  Client["Client Traffic"] --> Ingress["NGINX Ingress (devops-app.local)"]
+  Ingress --> Svc["Service (ClusterIP :80 -> :8080)"]
+  Svc --> Pod1["Pod 1 (Non-root 10001, RO RootFS)<br/>Liveness & Readiness: /health"]
+  Svc --> Pod2["Pod 2 (Non-root 10001, RO RootFS)<br/>Liveness & Readiness: /health"]
+  Svc -.->|"maxSurge: 1, maxUnavailable: 0"| PodN["Pod N (Rolling Update / HPA)"]
+  CM["ConfigMap (PORT, LOG_LEVEL, ENV)"] --> Pod1 & Pod2
+  Sec["Secret (Runtime Only, Not in Git)"] --> Pod1 & Pod2
+  HPA["HPA (min: 2, max: 6 @ 70% CPU)"] -->|"Scales Replicas"| Pod1 & Pod2 & PodN
+```
+
+### Figure 5: Observability Data Flow & Incident Investigation
+
+```mermaid
+sequenceDiagram
+  autonumber
+  participant App as Node.js App (:8080)
+  participant Prom as Prometheus (15d)
+  participant Alloy as Grafana Alloy
+  participant Loki as Loki (7d)
+  participant Graf as Grafana (:3000)
+
+  loop Every 15s
+    Prom->>App: Scrape /metrics (count, errors, latency histogram)
+  end
+  App->>Alloy: Emit structured JSON logs to stdout
+  Alloy->>Alloy: Extract low-cardinality labels (level, method) + metadata (path, status)
+  Alloy->>Loki: Push parsed log streams
+  Graf->>Prom: Query error rate & p50/p95/p99 latency
+  Graf->>Loki: Query {service="app", level=~"warn|error"} | json
+  Note over Graf: Error spike & matching JSON logs appear side-by-side
+```
+
+### Figure 6: `system_health.sh` Execution & Threshold Decision Flow
+
+```mermaid
+flowchart LR
+  Start["Run system_health.sh<br/>(--cpu 90 --mem 85 --disk 80)"] --> Collect["Collect CPU, Memory, Disk,<br/>Load Avg & Top 5 Memory Procs"]
+  Collect --> Rotate{"Log > 1 MiB?"}
+  Rotate -->|"Yes"| DoRotate["Rotate .1 -> .2 -> .3"]
+  Rotate -->|"No"| Eval
+  DoRotate --> Eval{"Check Thresholds"}
+  Eval -->|"All < Warn"| Exit0["Log Entry + Exit 0 (Healthy)"]
+  Eval -->|">= Warn & < Crit"| Exit1["Print [WARNING] + Exit 1"]
+  Eval -->|">= Crit"| Exit2["Print [CRITICAL] + Exit 2"]
 ```
 
 ---
