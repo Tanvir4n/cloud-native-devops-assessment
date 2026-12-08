@@ -337,7 +337,16 @@ kubectl -n devops-app rollout status deployment/devops-app
 3. Inspect the `path`, `status`, `duration_ms`, and `request_id` fields in the Loki log entries (or filter with `| path="/failing-route"`) to see whether the spike is caused by 404s, 500s, or slow downstream calls.
 4. Cross-check **Container Metrics (cAdvisor)** and **Host Metrics (Node Exporter)** to rule out CPU throttling, memory pressure near the 256 MB limit, or host disk saturation.
 
-*(Screenshots of the 3 dashboards can be added here after running `docker compose -f docker-compose.yml -f docker-compose.monitoring.yml up -d`.)*
+### Dashboard Screenshots
+
+#### 1. Application Overview & Logs (Prometheus + Loki)
+![Application Overview & Logs](assets/screenshots/application-dashboard.jpg)
+
+#### 2. Host Metrics (Node Exporter)
+![Host Metrics](assets/screenshots/host-dashboard.png)
+
+#### 3. Container Metrics (cAdvisor)
+![Container Metrics](assets/screenshots/containers-dashboard.png)
 
 ---
 
