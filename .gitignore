@@ -1,0 +1,25 @@
+# Dependencies
+node_modules/
+app/node_modules/
+app/coverage/
+
+# Environment & Secrets
+.env
+.env.*
+!.env.example
+k8s/secret.yaml
+
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars.local
+crash.log
+
+# Logs
+health_log.txt*
+*.log
+
+# OS
+.DS_Store
+Thumbs.db

@@ -1,0 +1,16 @@
+.git
+.github
+.gitignore
+.env
+.env.*
+*.md
+*.pdf
+app/node_modules
+app/tests
+app/eslint.config.js
+app/coverage
+terraform
+k8s
+observability
+scripts
+docker-compose*.yml
